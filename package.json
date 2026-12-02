@@ -1,7 +1,7 @@
 {
   "name": "lunarpatcher",
   "productName": "LunarPatcher",
-  "version": "1.7.6",
+  "version": "1.7.7",
   "description": "Patch-only desktop customizer; optional Roblox.com browser runs inside Lunar Client",
   "author": "ashclient",
   "license": "MIT",

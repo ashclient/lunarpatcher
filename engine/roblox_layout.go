@@ -28,7 +28,13 @@ func patchRobloxSidebarWithArtwork(source []byte, _ map[string]string) ([]byte, 
 	s := string(source)
 	var jsx, react, componentAnchor, routeAnchor, routeAdd, internal, external string
 	entry := "{type:`route`,id:`roblox`,inactiveIcon:lunarPatcherRobloxIcon,activeIcon:lunarPatcherRobloxIcon,tooltip:`Roblox`,path:`/roblox`}"
-	if strings.Contains(s, "(0,Z.jsx)(D,{element:(0,Z.jsx)(Fm,{}),path:`/`})") {
+	if strings.Contains(s, "(0,X.jsx)(k,{element:(0,X.jsx)(Ah,{}),path:`/`})") {
+		jsx, react, componentAnchor = "X", "Z", "Ah=()=>{"
+		routeAnchor = "(0,X.jsx)(k,{element:(0,X.jsx)(Ah,{}),path:`/`})"
+		routeAdd = "(0,X.jsx)(k,{element:(0,X.jsx)(lunarPatcherRobloxPage,{}),path:`/roblox`})"
+		internal = "{type:`route`,id:`news`,inactiveIcon:Jr,activeIcon:Jr,tooltip:`Updates`,path:`/updates`}"
+		external = "{type:`external`,id:`news`,icon:Jr,tooltip:e(`layout.sidebar.news.tooltip`),url:`https://www.lunarclient.com/news`}"
+	} else 	if strings.Contains(s, "(0,Z.jsx)(D,{element:(0,Z.jsx)(Fm,{}),path:`/`})") {
 		jsx, react, componentAnchor = "Z", "Q", "Fm=()=>{"
 		routeAnchor = "(0,Z.jsx)(D,{element:(0,Z.jsx)(Fm,{}),path:`/`})"
 		routeAdd = "(0,Z.jsx)(D,{element:(0,Z.jsx)(lunarPatcherRobloxPage,{}),path:`/roblox`})"
@@ -100,7 +106,7 @@ func patchRobloxElectronBridge(main, preload []byte) ([]byte, []byte, error) {
 	if len(main) < 1000 || len(preload) < 200 {
 		return nil, nil, errors.New("Lunar Electron main/preload module missing")
 	}
-	if !strings.Contains(string(main), `require("electron")`) || !strings.Contains(string(main), `n.BrowserWindow`) {
+	if !strings.Contains(string(main), `require("electron")`) || (!strings.Contains(string(main), `n.BrowserWindow`) && !strings.Contains(string(main), `l.BrowserWindow`)) {
 		return nil, nil, errors.New("unsupported Lunar Electron main module; refusing browser patch")
 	}
 	if !strings.Contains(string(preload), `contextBridge.exposeInMainWorld`) {

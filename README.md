@@ -114,3 +114,26 @@ Ads Only disables the recognized ad renderer but otherwise keeps Lunar's origina
 - Optional Roblox sidebar injection now recognizes the 3.7.40 route and React/JSX symbols. The existing restricted BrowserView bridge is preserved.
 - All eight mode/Roblox combinations passed file-level tests against the uploaded archive, and the transformed JavaScript passed `node --check`. A synthetic homepage test runs in CI; intentionally changed friends, ad and news signatures fail closed. Real Windows startup and Roblox game joining remain unverified.
 - The patcher's Go engine version string is now synchronized with the Electron package version; it was previously stale.
+
+
+## Terminal launching (Lunar Client 3.8.2+ where native launch arguments are supported)
+
+Use the bundled engine in your LunarPatcher installation under `resources/engine/LunarPatcherEngine.exe`. This works independently of the patcher GUI and uses Lunar's own launch route. No credentials are copied and no game process is started directly.
+
+PowerShell (adjust installation path if needed):
+
+```powershell
+$engine = "$env:LOCALAPPDATA\Programs\LunarPatcher\resources\engine\LunarPatcherEngine.exe"
+& $engine -launch
+& $engine -launch -profile "My 1.8.9"
+& $engine -launch -profile "My 1.8.9" -server "hypixel.net"
+& $engine -launch -show-window
+```
+
+CMD:
+
+```cmd
+"%LOCALAPPDATA%\Programs\LunarPatcher\resources\engine\LunarPatcherEngine.exe" -launch -profile "My 1.8.9"
+```
+
+Use `-dir "C:\path\to\Lunar Client"` for a non-default Lunar installation. Profile names/IDs are resolved by Lunar; the default is its currently selected profile. The request is handed off to Lunar, so success means the process was started, not that Minecraft has finished loading. Login prompts and other native confirmation dialogs still apply. Avoid sending a second request while Lunar is still initializing.

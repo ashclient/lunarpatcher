@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-var appVersion = "1.7.6"
+var appVersion = "1.7.7"
 
 func defaultDir() string { return filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs", "Lunar Client") }
 func main() {
@@ -24,7 +24,20 @@ func main() {
 	downloadUpdate := flag.Bool("download-update", false, "download and verify latest installer")
 	version := flag.Bool("version", false, "print installed application version")
 	status := flag.Bool("status", false, "read launcher version and current patch status")
+	launch := flag.Bool("launch", false, "launch Minecraft using Lunar’s native launch route")
+	profile := flag.String("profile", "", "saved profile name or ID (default: selected profile)")
+	server := flag.String("server", "", "optional server address or host:port")
+	showWindow := flag.Bool("show-window", false, "show Lunar launcher during launch")
 	flag.Parse()
+	if *launch {
+		if *status || *version || *restore || *check || *checkUpdate || *downloadUpdate {
+			fail(fmt.Errorf("-launch cannot be combined with patch, restore or status operations"))
+		}
+		if err := launchLunar(*dir, *profile, *server, *showWindow); err != nil { fail(err) }
+		fmt.Println("Launch request sent to Lunar Client")
+		return
+	}
+	if *profile != "" || *server != "" || *showWindow { fail(fmt.Errorf("-profile, -server and -show-window require -launch")) }
 	if *status {
 		v, err := readInstallStatus(*dir)
 		if err != nil {
